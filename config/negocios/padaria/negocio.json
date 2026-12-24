@@ -1,0 +1,40 @@
+{
+  "nome": "Padaria Pão Dourado",
+  "ramo": "padaria",
+  "emoji": "🥖",
+  "avisos": { "emails": ["equipe@exemplo.com.br"] },
+  "modos": ["pedido"],
+  "horario_funcionamento": {
+    "domingo": [{ "abre": "07:00", "fecha": "12:00" }],
+    "segunda": [{ "abre": "06:00", "fecha": "20:00" }],
+    "terca": [{ "abre": "06:00", "fecha": "20:00" }],
+    "quarta": [{ "abre": "06:00", "fecha": "20:00" }],
+    "quinta": [{ "abre": "06:00", "fecha": "20:00" }],
+    "sexta": [{ "abre": "06:00", "fecha": "20:00" }],
+    "sabado": [{ "abre": "06:00", "fecha": "18:00" }]
+  },
+  "feriados": ["2026-12-25", "2027-01-01"],
+  "entrega": {
+    "tipos": ["retirada", "entrega"],
+    "preparo_minutos": 30,
+    "taxa_por_bairro": {
+      "Centro": 5.0,
+      "Jardim das Flores": 7.0,
+      "Vila Nova": 9.0
+    }
+  },
+  "menu_principal": [
+    { "acao": "ver_cardapio", "titulo": "Ver cardápio", "descricao": "Produtos e preços de hoje" },
+    { "acao": "cardapio_completo", "titulo": "Ver cardápio completo" },
+    { "acao": "fazer_pedido", "titulo": "Fazer pedido", "descricao": "Para retirar na loja ou receber em casa" },
+    { "acao": "duvidas", "titulo": "Dúvidas", "descricao": "Horário, entrega, pagamento e endereço" },
+    { "acao": "atendente", "titulo": "Falar com atendente", "descricao": "Uma pessoa continua a conversa" }
+  ],
+  "cardapio_url": "",
+  "textos": {
+    "boas_vindas": "Aqui é o assistente virtual da *Padaria Pão Dourado* 🥖 Monte seu pedido por aqui e a nossa equipe confirma tudo com você.",
+    "privacidade": "🔒 Usamos seu número e seus dados só para este atendimento.",
+    "fora_do_horario": "🌙 Agora estamos fechados, mas pode deixar seu pedido: respondemos assim que abrirmos.",
+    "despedida": "Obrigado pela preferência! 🥖💛"
+  }
+}

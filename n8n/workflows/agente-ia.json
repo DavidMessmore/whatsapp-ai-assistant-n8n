@@ -1,0 +1,780 @@
+{
+  "id": "agenteDeIa000001",
+  "name": "agente-ia",
+  "nodes": [
+    {
+      "id": "no-1",
+      "name": "Quando for chamado",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "telefone",
+              "type": "string"
+            },
+            {
+              "name": "texto",
+              "type": "string"
+            },
+            {
+              "name": "carrinho",
+              "type": "object"
+            },
+            {
+              "name": "sessao_em",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-2",
+      "name": "Pode usar a IA?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Confere os limites do .env e traz as últimas mensagens da conversa\nSELECT * FROM preparar_ia($1, $2, $3::int, $4::bigint, $5::int);",
+        "options": {
+          "queryReplacement": "={{ [$json.telefone, $json.texto, $env.AI_MAX_MSGS_POR_NUMERO_DIA || 0, $env.AI_TETO_MENSAL_TOKENS || 0, $env.AI_HISTORY || 0] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "bancoApp00000001",
+          "name": "Banco do atendimento (app)"
+        }
+      }
+    },
+    {
+      "id": "no-3",
+      "name": "Pode?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.pode ? 'sim' : 'não' }}",
+              "rightValue": "sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "no-4",
+      "name": "Seguir sem IA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { leitura: null, motivo: $json.motivo } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "no-5",
+      "name": "Buscar catálogo",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "dados00000000001",
+          "cachedResultName": "dados"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "solicitacao": "={{ ({}) }}",
+            "consulta": "catalogo_inteiro",
+            "categoria": "",
+            "ids": "={{ [] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "solicitacao",
+              "displayName": "solicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ids",
+              "displayName": "ids",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "no-6",
+      "name": "Buscar dúvidas",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "dados00000000001",
+          "cachedResultName": "dados"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "solicitacao": "={{ ({}) }}",
+            "consulta": "respostas_frequentes",
+            "categoria": "",
+            "ids": "={{ [] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "solicitacao",
+              "displayName": "solicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ids",
+              "displayName": "ids",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "no-7",
+      "name": "Buscar agenda",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -120
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "dados00000000001",
+          "cachedResultName": "dados"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "solicitacao": "={{ ({}) }}",
+            "consulta": "horarios_livres",
+            "categoria": "",
+            "ids": "={{ [] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "solicitacao",
+              "displayName": "solicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ids",
+              "displayName": "ids",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "no-8",
+      "name": "Usa agenda?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Perfil em JSON').first().json.negocio.modos.some((modo) => modo !== 'pedido') ? 'sim' : 'não' }}",
+              "rightValue": "sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "no-9",
+      "name": "Ler perfil do negócio",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "fileSelector": "=/projeto/config/negocios/{{ $env.BUSINESS_PROFILE }}/negocio.json",
+        "options": {}
+      }
+    },
+    {
+      "id": "no-10",
+      "name": "Perfil em JSON",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "negocio",
+        "options": {}
+      }
+    },
+    {
+      "id": "no-11",
+      "name": "Ler as instruções",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "fileSelector": "/projeto/config/ia/atendente.md",
+        "options": {}
+      }
+    },
+    {
+      "id": "no-12",
+      "name": "Instruções em texto",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "instrucoes",
+        "options": {}
+      }
+    },
+    {
+      "id": "no-13",
+      "name": "Montar a pergunta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// @arquivo calculos.js (edite em n8n/code/, não aqui)\n// Contas do atendimento: textos, dinheiro, carrinho e horários.\n// Só funções puras: recebem dados e devolvem dados.\n\nconst DIAS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];\nconst NOMES_DOS_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];\nconst MINUTO = 60 * 1000;\nconst DIA = 24 * 60 * MINUTO;\n\nconst QUANTIDADE_MAXIMA = 999;\nconst PREPARO_PADRAO_MIN = 30; // usado se o perfil não tiver \"preparo_minutos\"\nconst DIAS_OFERECIDOS = 7; // quantos dias abertos mostrar\nconst DIAS_PROCURADOS = 60; // até onde procurar dias abertos\nconst FOLGA_DA_SUGESTAO_MIN = 15; // para o horário sugerido não vencer enquanto o cliente lê\n\n// ---------- Texto ----------\n\n// \"  Atendênte \" -> \"atendente\"\nfunction normalizar(texto) {\n  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();\n}\n\nfunction cortar(texto, maximo) {\n  const letras = Array.from(String(texto));\n  return letras.length <= maximo ? letras.join('') : `${letras.slice(0, maximo - 1).join('').trimEnd()}…`;\n}\n\n// \"12\" ou \"12 unidades\" -> 12; qualquer outra coisa -> null\nfunction lerQuantidade(texto) {\n  const achou = normalizar(texto).match(/^(\\d{1,3})\\s*(un|unidades?|x)?$/);\n  const numero = achou ? Number(achou[1]) : 0;\n  return numero >= 1 && numero <= QUANTIDADE_MAXIMA ? numero : null;\n}\n\n// \"17h30\", \"17:30\", \"às 17h\", \"17\" -> \"17:30\" / \"17:00\"; não entendeu -> null\nfunction lerHora(texto) {\n  const achou = normalizar(texto).match(/^(?:as\\s+)?(\\d{1,2})(?:\\s*(?::|hs?|horas?)\\s*(\\d{2})?\\s*(?:min)?)?$/);\n  if (!achou) return null;\n  const [hora, minuto] = [Number(achou[1]), Number(achou[2] ?? 0)];\n  return hora <= 23 && minuto <= 59 ? `${doisDigitos(hora)}:${doisDigitos(minuto)}` : null;\n}\n\nfunction doisDigitos(numero) {\n  return String(numero).padStart(2, '0');\n}\n\n// ---------- Dinheiro (contas sempre em centavos, que são números inteiros) ----------\n\nfunction emCentavos(valor) {\n  return Math.round(Number(valor) * 100);\n}\n\n// 123450 -> \"R$ 1.234,50\"\nfunction dinheiro(centavos) {\n  const inteiro = String(Math.trunc(centavos / 100)).replace(/\\B(?=(\\d{3})+$)/g, '.');\n  return `R$ ${inteiro},${doisDigitos(centavos % 100)}`;\n}\n\n// ---------- Carrinho ----------\n\n// Junta o carrinho (id + quantidade) com os dados atuais do catálogo.\n// O preço nunca vem do carrinho: assim vale sempre o preço de agora.\nfunction calcularPedido(carrinho, catalogo, negocio) {\n  const porId = new Map(catalogo.map((item) => [item.id, item]));\n  const linhas = [];\n  let indisponiveis = 0;\n  for (const { id, qtd } of carrinho.itens ?? []) {\n    const item = porId.get(id);\n    if (!item?.disponivel) {\n      indisponiveis += 1;\n      continue;\n    }\n    const preco = emCentavos(item.preco);\n    linhas.push({ id, qtd, nome: item.nome, unidade: item.unidade, preco, subtotal: preco * qtd, antecedencia_horas: item.antecedencia_horas });\n  }\n  const subtotal = linhas.reduce((soma, linha) => soma + linha.subtotal, 0);\n  const taxas = negocio.entrega?.taxa_por_bairro ?? {};\n  const taxa = carrinho.entrega === 'entrega' && Object.hasOwn(taxas, carrinho.bairro ?? '') ? emCentavos(taxas[carrinho.bairro]) : 0;\n  return { linhas, indisponiveis, subtotal, taxa, total: subtotal + taxa };\n}\n\n// ---------- Datas ----------\n// Tudo na hora local do negócio. \"agora\" chega como \"2026-12-16T15:00:00-03:00\";\n// ficamos com a parte local e fazemos as contas como se fosse UTC, para o fuso\n// do servidor nunca interferir.\n\nfunction lerLocal(data) {\n  // Sem isto, o JavaScript tentaria adivinhar uma data até em \"lixo\"\n  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(data)) return NaN;\n  return Date.parse(`${data.slice(0, 16)}:00Z`);\n}\n\nfunction escreverLocal(ms) {\n  return new Date(ms).toISOString().slice(0, 16); // \"2026-12-16T15:00\"\n}\n\n// Horários de abrir e fechar do dia \"2026-12-16\", em ms. Fechado -> []\nfunction abertoNoDia(negocio, dia) {\n  if ((negocio.feriados ?? []).includes(dia)) return [];\n  const nome = DIAS[new Date(`${dia}T00:00:00Z`).getUTCDay()];\n  return (negocio.horario_funcionamento?.[nome] ?? []).map(({ abre, fecha }) => ({\n    abre: lerLocal(`${dia}T${abre}`),\n    fecha: lerLocal(`${dia}T${fecha}`),\n  }));\n}\n\nfunction estaAberto(negocio, agora) {\n  const momento = lerLocal(agora);\n  return abertoNoDia(negocio, agora.slice(0, 10)).some(({ abre, fecha }) => momento >= abre && momento < fecha);\n}\n\n// O mais cedo que dá para entregar, pelo item que precisa de mais prazo\nfunction primeiroMomento(negocio, linhas, agora) {\n  const preparo = negocio.entrega?.preparo_minutos ?? PREPARO_PADRAO_MIN;\n  const prazo = Math.max(preparo, ...linhas.map((linha) => linha.antecedencia_horas * 60));\n  return lerLocal(agora) + prazo * MINUTO;\n}\n\n// Opções do dia: a primeira meia hora possível e depois as horas cheias\nfunction horariosDoDia(negocio, dia, minimo) {\n  const opcoes = [];\n  for (const { abre, fecha } of abertoNoDia(negocio, dia)) {\n    const meiaHora = 30 * MINUTO;\n    const primeira = Math.ceil(Math.max(abre, minimo) / meiaHora) * meiaHora;\n    for (let hora = primeira; hora < fecha; hora = (Math.floor(hora / (2 * meiaHora)) + 1) * 2 * meiaHora) {\n      opcoes.push(escreverLocal(hora));\n    }\n  }\n  return opcoes;\n}\n\nfunction diasDisponiveis(negocio, minimo) {\n  const dias = [];\n  const inicio = lerLocal(`${escreverLocal(minimo).slice(0, 10)}T00:00`);\n  for (let i = 0; i < DIAS_PROCURADOS && dias.length < DIAS_OFERECIDOS; i += 1) {\n    const dia = escreverLocal(inicio + i * DIA).slice(0, 10);\n    if (horariosDoDia(negocio, dia, minimo).length > 0) dias.push(dia);\n  }\n  return dias;\n}\n\n// O horário mais cedo que vale a pena sugerir, ou null\nfunction sugerirHorario(negocio, minimo) {\n  const comFolga = minimo + FOLGA_DA_SUGESTAO_MIN * MINUTO;\n  const [dia] = diasDisponiveis(negocio, comFolga);\n  return dia ? horariosDoDia(negocio, dia, comFolga)[0] : null;\n}\n\n// Devolve '' se o horário serve, ou a explicação para o cliente\nfunction problemaDoHorario(negocio, quando, minimo) {\n  const momento = lerLocal(quando);\n  if (Number.isNaN(momento)) return 'Não entendi esse horário.';\n  if (momento < minimo) return `Esse horário é cedo demais para este pedido. O mais cedo é ${nomeDoDia(escreverLocal(minimo)).toLowerCase()}, às ${escreverLocal(minimo).slice(11)}.`;\n  const aberto = abertoNoDia(negocio, quando.slice(0, 10)).some(({ abre, fecha }) => momento >= abre && momento < fecha);\n  return aberto ? '' : 'Nesse horário estamos fechados.';\n}\n\n// ---------- Agenda (reserva de mesa e agendamento) ----------\n// Cada linha da agenda é uma faixa de um serviço num dia da semana:\n// { servico, dia_semana (0 = domingo), hora_inicio, hora_fim, intervalo_min, capacidade }.\n// Os horários começam em hora_inicio, de intervalo em intervalo, e cada um\n// precisa terminar até hora_fim. \"capacidade\" é quantas vagas cada horário\n// tem: lugares na reserva de mesa, atendimentos ao mesmo tempo no agendamento.\n// \"ocupadas\" são as vagas já pedidas: [{ servico, quando, vagas }].\n\nconst chaveDaVaga = (servico, quando) => `${normalizar(servico)}|${quando}`;\n\n// Serviços da agenda, na ordem em que aparecem\nfunction servicosDaAgenda(agenda) {\n  return [...new Set(agenda.map(({ servico }) => servico))];\n}\n\nfunction horariosDaAgenda(agenda, { servico, dia, minimo, ocupadas = [], vagas = 1, feriados = [] }) {\n  if (feriados.includes(dia)) return [];\n  const semana = new Date(`${dia}T00:00:00Z`).getUTCDay();\n  const pedidas = new Map();\n  for (const ocupada of ocupadas) {\n    const chave = chaveDaVaga(ocupada.servico, ocupada.quando);\n    pedidas.set(chave, (pedidas.get(chave) ?? 0) + (Number(ocupada.vagas) || 1));\n  }\n  const livres = new Set();\n  for (const faixa of agenda) {\n    if (normalizar(faixa.servico) !== normalizar(servico) || Number(faixa.dia_semana) !== semana) continue;\n    const passo = Number(faixa.intervalo_min) * MINUTO;\n    const fim = lerLocal(`${dia}T${faixa.hora_fim}`);\n    if (!(passo > 0)) continue;\n    for (let hora = lerLocal(`${dia}T${faixa.hora_inicio}`); hora + passo <= fim; hora += passo) {\n      const quando = escreverLocal(hora);\n      const sobram = Number(faixa.capacidade) - (pedidas.get(chaveDaVaga(servico, quando)) ?? 0);\n      if (hora >= minimo && sobram >= vagas) livres.add(quando);\n    }\n  }\n  return [...livres].sort();\n}\n\n// Quantas vagas esse horário tem ao todo, livres ou não\nfunction capacidadeDoHorario(agenda, servico, quando) {\n  const faixas = agenda.filter((faixa) => horariosDaAgenda([faixa], { servico, dia: quando.slice(0, 10), minimo: 0 }).includes(quando));\n  return Math.max(1, ...faixas.map(({ capacidade }) => Number(capacidade)));\n}\n\n// Os próximos dias com pelo menos um horário livre\nfunction diasDaAgenda(agenda, opcoes) {\n  const dias = [];\n  const inicio = lerLocal(`${escreverLocal(opcoes.minimo).slice(0, 10)}T00:00`);\n  for (let i = 0; i < DIAS_PROCURADOS && dias.length < DIAS_OFERECIDOS; i += 1) {\n    const dia = escreverLocal(inicio + i * DIA).slice(0, 10);\n    if (horariosDaAgenda(agenda, { ...opcoes, dia }).length > 0) dias.push(dia);\n  }\n  return dias;\n}\n\n// \"2026-12-18\" -> \"Sexta (18/12)\"; com agora, usa \"Hoje\" e \"Amanhã\"\nfunction nomeDoDia(data, agora) {\n  const dia = data.slice(0, 10);\n  const ms = lerLocal(`${dia}T00:00`);\n  const distancia = agora ? (ms - lerLocal(`${agora.slice(0, 10)}T00:00`)) / DIA : null;\n  const nome = { 0: 'Hoje', 1: 'Amanhã' }[distancia] ?? NOMES_DOS_DIAS[new Date(ms).getUTCDay()];\n  return `${nome} (${dia.slice(8, 10)}/${dia.slice(5, 7)})`;\n}\n// @fim\n\n// @arquivo leitura.js (edite em n8n/code/, não aqui)\n// Entende o que o cliente escreve, comparando palavras. Não é IA: são regras\n// fixas, de graça. Servem para ele mandar tudo numa mensagem só, em vez de o\n// bot gastar uma mensagem (paga) por pergunta.\n\n// ---------- Vários itens de uma vez ----------\n\n// \"10 pão de queijo, 2 baguetes e 1 café\" -> [{ qtd: 10, nome: 'pão de queijo' }, ...]\n// Se algum pedaço não for \"número + nome\", não é uma lista de itens -> null\nfunction lerItens(texto) {\n  const partes = String(texto ?? '').trim().split(/(?:\\s*[,;\\n]+\\s*|\\s+e\\s+|\\s*\\+\\s*)(?=\\d)/i);\n  const itens = partes.map((parte) => {\n    const achou = parte.match(/^(\\d{1,3})\\s*(?:x|un|unidades?)?\\s+(?:de\\s+)?(\\p{L}{2}.*)$/iu);\n    return achou && Number(achou[1]) > 0 ? { qtd: Number(achou[1]), nome: achou[2].trim() } : null;\n  });\n  return itens.includes(null) ? null : itens;\n}\n\n// Palavras que importam, no singular: \"Pães de queijo\" -> [\"pao\", \"queijo\"]\nfunction palavras(nome) {\n  return normalizar(nome)\n    .split(/[^a-z0-9]+/)\n    .filter((palavra) => palavra && !['de', 'do', 'da', 'com', 'e'].includes(palavra))\n    .map((palavra) => palavra.replace(/(?:aes|oes)$/, 'ao').replace(/s$/, ''));\n}\n\n// Itens do catálogo que têm todas as palavras escritas. Nome completo ganha.\nfunction procurarItem(nome, catalogo) {\n  const procuradas = palavras(nome);\n  if (procuradas.length === 0) return [];\n  const achados = catalogo.filter((item) => {\n    const doItem = palavras(item.nome);\n    return procuradas.every((palavra) => doItem.includes(palavra));\n  });\n  const completos = achados.filter((item) => palavras(item.nome).length === procuradas.length);\n  return completos.length === 1 ? completos : achados;\n}\n\n// ---------- Dia e hora ----------\n\nconst DIA_ESCRITO = /^(?:(hoje|amanha)|(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:[- ]feira)?|(?:dia )?(\\d{1,2})\\/(\\d{1,2})|dia (\\d{1,2}))(?=\\s|$)/;\n\nfunction acharDia([, perto, semana, diaComMes, mes, soDia], agora) {\n  const hoje = lerLocal(`${agora.slice(0, 10)}T00:00`);\n  if (perto) return escreverLocal(hoje + (perto === 'amanha' ? DIA : 0)).slice(0, 10);\n  // De hoje em diante, o primeiro dia que combina\n  for (let i = 0; i < 366; i += 1) {\n    const data = new Date(hoje + i * DIA);\n    const combina = semana\n      ? DIAS[data.getUTCDay()] === semana\n      : data.getUTCDate() === Number(diaComMes ?? soDia) && (!mes || data.getUTCMonth() + 1 === Number(mes));\n    if (combina) return escreverLocal(data.getTime()).slice(0, 10);\n  }\n  return null;\n}\n\n// \"amanhã às 17h30\" -> { dia: '2026-12-17', hora: '17:30' }. Só aceita se o\n// trecho INTEIRO for dia e/ou hora. Número sozinho não é hora: pode ser o da casa.\nfunction lerMomento(trecho, agora) {\n  let resto = normalizar(trecho).replace(/^(?:para|pra|na|no)\\s+/, '');\n  const achou = resto.match(DIA_ESCRITO);\n  const dia = achou ? acharDia(achou, agora) : null;\n  if (achou && !dia) return null;\n  if (achou) resto = resto.slice(achou[0].length).trim();\n  if (!resto) return dia ? { dia, hora: null } : null;\n  const hora = dia || /\\D/.test(resto) ? lerHora(resto) : null;\n  return hora ? { dia, hora } : null;\n}\n\n// ---------- Dados do pedido de uma vez ----------\n\nconst JEITO_DE_RECEBER = /^(?:para |pra |quero |vou )*(entrega|entregar|receber em casa|retirada|retirar|retiro|buscar|busco)(?: na loja| em casa)?(?=\\s|$)/;\nconst PARECE_ENDERECO = /\\d|^(?:rua|r\\.|av\\.?|avenida|travessa|praca|alameda|rodovia|estrada|casa|apto|apartamento|bloco|condominio)(?:\\s|$)/;\nconst ROTULO = /^(nome|endereco|bairro|horario|hora|dia|quando|entrega)\\s*:\\s*/;\nconst MOMENTO_NO_FIM = /\\s((?:hoje|amanha|domingo|segunda|terca|quarta|quinta|sexta|sabado|dia|as|\\d{1,2}(?:h|:))(?=\\s|\\d|h|:|-|$).*)$/;\n\n// Lê \"Maria, entrega, Centro, Rua Exemplo 10, amanhã 17h30\", em qualquer ordem.\n// Devolve só o que encontrou: { nome, entrega, bairro, endereco, dia, hora }.\n// \"faltaNome\" e \"faltaEndereco\": o bot acabou de perguntar isso, então um\n// trecho sem outro sentido pode ser a resposta.\nfunction lerDados(texto, negocio, agora, { faltaNome = false, faltaEndereco = false } = {}) {\n  const bairros = Object.keys(negocio.entrega?.taxa_por_bairro ?? {});\n  const dados = {};\n  const endereco = [];\n  const soltos = [];\n  const fila = String(texto ?? '').normalize('NFC').split(/[,;\\n]+/);\n\n  while (fila.length > 0) {\n    let trecho = fila.shift().trim().replace(/\\s+/g, ' ');\n    const rotulo = normalizar(trecho).match(ROTULO);\n    if (rotulo) trecho = trecho.slice(rotulo[0].length);\n    const simples = normalizar(trecho);\n    const mesmoTamanho = simples.length === trecho.length; // dá para recortar pelas posições\n    if (!simples) continue;\n\n    if (rotulo?.[1] === 'nome') {\n      dados.nome = trecho;\n      continue;\n    }\n\n    const momento = lerMomento(trecho, agora);\n    if (momento) {\n      if (momento.dia) dados.dia = momento.dia;\n      if (momento.hora) dados.hora = momento.hora;\n      continue;\n    }\n\n    const jeito = simples.match(JEITO_DE_RECEBER);\n    if (jeito && mesmoTamanho) {\n      dados.entrega = /^(?:entreg|receber)/.test(jeito[1]) ? 'entrega' : 'retirada';\n      fila.unshift(trecho.slice(jeito[0].length).replace(/^\\s*(?:em|no|na|para|pra)\\s+/i, ''));\n      continue;\n    }\n\n    // \"Rua Exemplo 10 amanhã 17h\": separa o fim, se ele for um dia/hora\n    const fim = mesmoTamanho && simples.match(MOMENTO_NO_FIM);\n    if (fim && lerMomento(fim[1], agora)) {\n      fila.unshift(trecho.slice(0, fim.index), fim[1]);\n      continue;\n    }\n\n    const bairro = bairros.find((nome) => normalizar(nome) === simples);\n    if (bairro) {\n      dados.bairro = bairro;\n      continue;\n    }\n    // \"Rua Exemplo 10 Centro\" ou \"Rua Exemplo - Centro\" (mas não \"Rua Vila Nova\")\n    const noFim = mesmoTamanho && bairros.find((nome) => simples.endsWith(` ${normalizar(nome)}`));\n    const antes = noFim ? trecho.slice(0, -noFim.length).trim() : '';\n    if (/\\d|-$/.test(antes)) {\n      dados.bairro = noFim;\n      fila.unshift(antes.replace(/\\s*-$/, ''));\n      continue;\n    }\n\n    if (PARECE_ENDERECO.test(simples) || endereco.length > 0) endereco.push(trecho);\n    else soltos.push(trecho);\n  }\n\n  // \"Maria\" solto só vira nome se perguntamos o nome ou se veio junto de\n  // outros dados. Assim \"quanto custa\" não vira o nome de ninguém.\n  const temDados = Object.keys(dados).length > 0 || endereco.length > 0;\n  for (const solto of soltos) {\n    const serveDeNome = !dados.nome && /^[\\p{L} .'’-]{2,}$/u.test(solto);\n    if (serveDeNome && (faltaNome || (temDados && !faltaEndereco))) dados.nome = solto;\n    else if (faltaEndereco || endereco.length > 0) endereco.push(solto);\n    else dados.sobrou = true; // um pedaço ficou sem entender\n  }\n  // \"123\" sozinho não é endereço\n  if (/\\p{L}{2}/u.test(endereco.join())) dados.endereco = endereco.join(', ');\n  if (temDados || Object.keys(dados).some((campo) => campo !== 'sobrou')) return dados;\n  return {}; // só sobras: não entendeu nada\n}\n\n// Arruma o nome, ou devolve '' se não serve\nfunction limparNome(nome) {\n  const limpo = String(nome ?? '').replace(/\\s+/g, ' ').trim();\n  return /\\p{L}{2}/u.test(limpo) && limpo.length <= 60 ? limpo : '';\n}\n// @fim\n\n// @arquivo ia.js (edite em n8n/code/, não aqui)\n// A parte da IA: monta a pergunta ao modelo e confere o que ele devolve.\n//\n// A IA só ENTENDE a mensagem. Ela devolve um JSON pequeno (\"quer 6 do produto\n// PAO02, para amanhã às 17h\") e o motor.js faz o resto: preço, total, horário\n// e a resposta. Ela nem recebe os preços, então não tem como errar um.\n//\n// ECONOMIA: é UMA chamada por mensagem, com resposta curta, e só acontece\n// quando as regras fixas não entenderam. As instruções e os dados do negócio\n// vêm sempre primeiro e iguais: os provedores cobram menos pelo começo repetido.\n\nconst ACOES_DA_IA = ['pedido', 'reserva', 'agendamento', 'produto', 'duvida', 'cardapio', 'carrinho', 'cancelar', 'atendente', 'conversa', 'fora', 'nao_sei'];\n\n// ---------- A pergunta ----------\n\nfunction dadosDoNegocio({ negocio, catalogo, respostas, agenda }) {\n  const modos = negocio.modos ?? [];\n  const mesa = modos.includes('reserva') ? normalizar(negocio.reserva?.servico ?? 'Mesa') : null;\n  const servicos = servicosDaAgenda(agenda).filter((servico) => normalizar(servico) !== mesa);\n  const bairros = Object.keys(negocio.entrega?.taxa_por_bairro ?? {});\n  return [\n    `NEGÓCIO: ${negocio.nome} (${negocio.ramo}). Aceita por aqui: ${modos.join(', ') || 'só dúvidas'}.`,\n    catalogo.length > 0 && `PRODUTOS (código: nome; detalhes):\\n${catalogo.map(({ id, nome, categoria, descricao }) => `${id}: ${nome}; ${[categoria, descricao].filter(Boolean).join(', ')}`).join('\\n')}`,\n    modos.includes('agendamento') && servicos.length > 0 && `SERVIÇOS: ${servicos.join(', ')}`,\n    bairros.length > 0 && `BAIRROS: ${bairros.join(', ')}`,\n    respostas.length > 0 && `DÚVIDAS (título: resposta):\\n${respostas.map(({ pergunta_curta, resposta }) => `${pergunta_curta}: ${resposta}`).join('\\n')}`,\n  ].filter(Boolean).join('\\n\\n');\n}\n\nfunction situacao({ carrinho = {}, catalogo }) {\n  const itens = (carrinho.itens ?? []).map(({ id, qtd }) => `${qtd}x ${catalogo.find((item) => item.id === id)?.nome ?? id}`);\n  const r = carrinho.reserva;\n  return [\n    itens.length > 0 && `Carrinho: ${itens.join(', ')}.`,\n    r && `Fazendo ${r.tipo}: ${[r.servico, r.pessoas && `${r.pessoas} pessoas`, r.quando ?? r.dia].filter(Boolean).join(', ') || 'começando'}.`,\n  ].filter(Boolean).join(' ');\n}\n\nconst QUEM = { cliente: 'Cliente', bot: 'Atendimento', equipe: 'Atendimento' };\n\n// Respostas do bot são longas (listas, resumos): só o começo já dá o contexto\nfunction conversaAnterior(historico) {\n  return historico.map(({ de, texto }) => `${QUEM[de] ?? de}: ${String(texto ?? '').replace(/\\s+/g, ' ').slice(0, 220)}`).join('\\n');\n}\n\n// O formato da resposta. Com ele, o modelo não consegue citar produto que não existe.\nfunction formato({ negocio, catalogo, respostas }) {\n  const modos = negocio.modos ?? [];\n  const serve = { pedido: modos.includes('pedido'), reserva: modos.includes('reserva'), agendamento: modos.includes('agendamento'), produto: catalogo.length > 0, cardapio: catalogo.length > 0, duvida: respostas.length > 0 };\n  const texto = { type: 'string' };\n  const id = catalogo.length > 0 ? { type: 'string', enum: catalogo.map((item) => item.id) } : texto;\n  return {\n    type: 'object',\n    properties: {\n      acao: { type: 'string', enum: ACOES_DA_IA.filter((acao) => serve[acao] ?? true) },\n      itens: { type: 'array', maxItems: 20, items: { type: 'object', properties: { id, qtd: { type: 'integer' }, op: { type: 'string', enum: ['somar', 'trocar', 'tirar'] } }, required: ['id'] } },\n      produtos: { type: 'array', maxItems: 10, items: id },\n      faltou: { type: 'array', maxItems: 5, items: texto },\n      duvida: respostas.length > 0 ? { type: 'string', enum: respostas.map(({ pergunta_curta }) => pergunta_curta) } : texto,\n      entrega: { type: 'string', enum: ['entrega', 'retirada'] },\n      bairro: texto,\n      endereco: texto,\n      dia: texto,\n      hora: texto,\n      nome: texto,\n      pessoas: { type: 'integer' },\n      servico: texto,\n      texto,\n    },\n    required: ['acao'],\n  };\n}\n\n// Catálogo grande: manda só os produtos que têm a ver com a conversa. Fica\n// barato e cabe no modelo. (É a parte útil de um RAG, sem precisar de um.)\nconst MAXIMO_DE_PRODUTOS = 60;\nfunction produtosParaIA(catalogo, falado) {\n  if (catalogo.length <= MAXIMO_DE_PRODUTOS) return catalogo;\n  const ditas = palavras(falado).filter((palavra) => palavra.length > 2);\n  const pontos = (item) => {\n    const doItem = palavras([item.nome, item.categoria, item.descricao].join(' '));\n    // \"pao\" também acha \"paozinho\", e \"coxina\" acha \"coxinha\" pelo começo\n    return ditas.filter((dita) => doItem.some((palavra) => palavra.startsWith(dita.slice(0, 4)))).length;\n  };\n  const melhores = new Set([...catalogo].map((item) => [item, pontos(item)]).sort((a, b) => b[1] - a[1]).slice(0, MAXIMO_DE_PRODUTOS).map(([item]) => item));\n  return catalogo.filter((item) => melhores.has(item)); // na ordem de sempre\n}\n\n// \"parametros\" vem do .env (LLM_PARAMETROS): o que só um provedor usa. Um valor\n// nulo tira o campo, para os que não o aceitam.\nfunction perguntaParaIA({ instrucoes, negocio, catalogo: todos, respostas, agenda = [], historico = [], carrinho, texto, modelo, maximo = 300, parametros = {} }) {\n  const noCarrinho = (carrinho?.itens ?? []).map(({ id }) => id);\n  const escolhidos = produtosParaIA(todos, [texto, ...historico.map((m) => String(m.texto ?? '').slice(0, 220))].join(' '));\n  const catalogo = todos.filter((item) => escolhidos.includes(item) || noCarrinho.includes(item.id));\n  const partes = [\n    historico.length > 0 && `CONVERSA:\\n${conversaAnterior(historico)}`,\n    situacao({ carrinho: carrinho ?? {}, catalogo }),\n    `MENSAGEM DO CLIENTE:\\n${String(texto).slice(0, 600)}`,\n  ];\n  const corpo = {\n    model: modelo,\n    messages: [\n      { role: 'system', content: `${instrucoes.trim()}\\n\\n${dadosDoNegocio({ negocio, catalogo, respostas, agenda })}` },\n      { role: 'user', content: partes.filter(Boolean).join('\\n\\n') },\n    ],\n    temperature: 0,\n    max_tokens: maximo,\n    response_format: { type: 'json_schema', json_schema: { name: 'leitura', schema: formato({ negocio, catalogo, respostas }) } },\n    ...parametros,\n  };\n  return Object.fromEntries(Object.entries(corpo).filter(([, valor]) => valor !== null));\n}\n\n// ---------- A resposta ----------\n\n// Frase livre da IA só passa se não afirmar nada que o cliente possa cobrar\nconst AFIRMA = /\\d|R\\$|https?:|www\\.|\\b(gratis|gratuit|desconto|promoc|brinde|garant|confirmad|reservad|agendad|enviad|temos|vendemos|entregamos|aceitamos|fazemos|preco|custa|reais|gluten|lactose|alerg|sem acucar|vegan)/i;\n\nfunction fraseSegura(frase) {\n  const limpa = String(frase ?? '').replace(/\\s+/g, ' ').trim();\n  return limpa && limpa.length <= 220 && !AFIRMA.test(normalizar(limpa)) && !AFIRMA.test(limpa) ? limpa : '';\n}\n\nconst curto = (valor, maximo) => (typeof valor === 'string' && valor.trim() && valor.trim().length <= maximo ? valor.trim() : undefined);\n\n// Fala de alergia ou ingrediente: tratado à parte, sem depender da IA perceber\nconst FALA_DE_ALERGIA = /alerg|gluten|lactose|celiac|intoleran|vegan|vegetarian|amendoim|castanha|diabet|sem (leite|ovo|acucar|trigo)/;\nconst falaDeAlergia = (texto) => FALA_DE_ALERGIA.test(normalizar(texto));\n\n// ---------- Conferências: erros comuns dos modelos, corrigidos por regra ----------\n\nconst CORRIGE = /\\b(na verdade|alias|corrig\\w*|em vez|ao inves|muda\\w*|troca\\w*|so quero|quero so|deixa so|melhor|prefiro)\\b/;\nconst PEDE_DE_NOVO = /\\b(mais|outr[ao]s?|mesm[ao]s?|ess[ea]s?|dess[ea]s?|isso|repete|dobr[ao])\\b/;\n\nconst POR_EXTENSO = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, vinte: 20 };\n\n// O único número da mensagem, se houver só um: a IA às vezes o esquece\nfunction unicoNumero(simples) {\n  const numeros = simples.replace(/meia duzia/g, '6').replace(/uma duzia/g, '12').match(/\\d+|[a-z]+/g)\n    ?.map((palavra) => POR_EXTENSO[palavra] ?? Number(palavra)).filter((n) => n >= 1 && n <= 999) ?? [];\n  return numeros.length === 1 ? numeros[0] : undefined;\n}\n\n// \"bolo de aniversário\" existe com esse nome inteiro, e a IA pegou \"bolo de\n// cenoura\": vale o que o cliente escreveu\nfunction peloNomeInteiro(id, { catalogo, texto }) {\n  const ditas = palavras(texto);\n  const inteiro = (item) => palavras(item.nome).every((palavra) => ditas.includes(palavra));\n  const escolhido = catalogo.find((item) => item.id === id);\n  if (inteiro(escolhido)) return id;\n  const certos = catalogo.filter((item) => inteiro(item) && palavras(item.nome).some((palavra) => palavras(escolhido.nome).includes(palavra)));\n  return certos.length === 1 ? certos[0].id : id;\n}\n\nfunction conferirItens(lidos, { carrinho, catalogo, texto }) {\n  const itens = lidos.length === 1 && lidos[0].op !== 'tirar' ? [{ ...lidos[0], qtd: lidos[0].qtd ?? unicoNumero(normalizar(texto)) }] : lidos;\n  const simples = normalizar(texto);\n  const ditas = palavras(texto);\n  return itens.flatMap((item) => {\n    if (item.op !== 'somar' || !(carrinho?.itens ?? []).some(({ id }) => id === item.id)) return [item];\n    // Já está no carrinho. Se o cliente não falou dele, a IA só repetiu o carrinho\n    const nome = catalogo.find(({ id }) => id === item.id).nome;\n    if (!palavras(nome).some((palavra) => ditas.includes(palavra)) && !PEDE_DE_NOVO.test(simples)) return [];\n    return [{ ...item, op: CORRIGE.test(simples) && !/\\bmais\\b/.test(simples) ? 'trocar' : 'somar' }];\n  });\n}\n\n// \"quanto custa o bolo?\" com dois bolos no catálogo: mostra os dois\nfunction todosComEsseNome(produtos, { catalogo, texto }) {\n  if (produtos.length !== 1) return produtos;\n  const ditas = palavras(texto);\n  const doProduto = palavras(catalogo.find(({ id }) => id === produtos[0]).nome).filter((palavra) => ditas.includes(palavra));\n  if (doProduto.length === 0) return produtos;\n  const iguais = catalogo.filter(({ nome }) => doProduto.every((palavra) => palavras(nome).includes(palavra))).map(({ id }) => id);\n  return iguais.length > 1 && iguais.length <= 9 ? iguais : produtos;\n}\n\n// \"1,5 kg\", \"1kg e meio\", \"500 g\": o carrinho só tem quantidade inteira. Sem isto,\n// \"1kg e meio\" virava 1, e o total saía errado.\nfunction pesoPedido(texto) {\n  const escrito = normalizar(texto).replace(/r\\$ ?\\d+(?:[.,]\\d+)?/g, ''); // preço não é peso\n  if (/\\d[.,]\\d+ ?(?:kg|kilo|quilo)|\\b\\d{1,2}[.,]\\d\\b|\\be meio\\b|\\bmeio (?:kg|kilo|quilo)|\\b\\d+ ?(?:g|gr|gramas)\\b/.test(escrito)) return 'quebrado';\n  return /\\b\\d+ ?(?:kgs?|kilos?|quilos?)\\b|\\b(?:um|dois|tres|quatro|cinco) (?:kilos?|quilos?)\\b/.test(escrito) ? 'inteiro' : undefined;\n}\n\n// A IA esqueceu a hora ou as pessoas, mas o cliente escreveu com todas as letras\n// (\"20h30\", \"5 pessoas\"). Só vale se aparecer uma vez: com duas, não dá para saber.\nfunction completar(leitura, texto) {\n  const escrito = normalizar(texto);\n  // O cliente não falou de dia nem de hora, e a IA \"chutou\": fica sem, e o bot pergunta\n  if (/^(hoje|agora)$/.test(normalizar(leitura.dia ?? '')) && !/\\b(hoje?|hj|agora|ja|daqui|(?:ess|est|ness|nest)a (?:noite|tarde|manha))\\b/.test(escrito)) leitura.dia = undefined;\n  if (leitura.hora && !/\\d|\\b(uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|meia|meio)\\b/.test(escrito)) leitura.hora = undefined;\n  if (!['pedido', 'reserva', 'agendamento'].includes(leitura.acao)) return;\n  const unico = (padrao) => {\n    const achados = [...escrito.matchAll(padrao)];\n    return achados.length === 1 ? achados[0][1] : undefined;\n  };\n  leitura.hora ??= unico(/\\b(\\d{1,2}(?:h(?:\\d{2})?|:\\d{2}))\\b/g);\n  if (leitura.acao === 'reserva') leitura.pessoas = Number(unico(/\\b(\\d{1,3}) (?:pessoas|lugares)\\b/g)) || leitura.pessoas; // o que está escrito vale mais\n}\n\n// Lê o JSON do modelo e fica só com o que existe de verdade. Devolve null se\n// não deu para aproveitar: aí vale a resposta das regras fixas (o menu).\nfunction lerRespostaDaIA(conteudo, { catalogo, respostas, texto, carrinho }) {\n  const bruto = String(conteudo ?? '').replace(/<think>[\\s\\S]*?<\\/think>/g, '');\n  let lido;\n  try {\n    lido = JSON.parse(bruto.slice(bruto.indexOf('{'), bruto.lastIndexOf('}') + 1));\n  } catch {\n    return null;\n  }\n  if (!ACOES_DA_IA.includes(lido?.acao)) return null;\n  const existe = (id) => catalogo.some((item) => item.id === id);\n  const listaDe = (valor) => (Array.isArray(valor) ? valor : []);\n  const quantidade = (valor) => (Number.isInteger(valor) && valor >= 1 && valor <= 999 ? valor : undefined);\n  const leitura = {\n    acao: lido.acao,\n    itens: conferirItens(listaDe(lido.itens).filter((item) => existe(item?.id)).map(({ id, qtd, op }) => ({ id: peloNomeInteiro(id, { catalogo, texto }), qtd: quantidade(qtd), op: ['trocar', 'tirar'].includes(op) ? op : 'somar' })), { carrinho, catalogo, texto }),\n    produtos: todosComEsseNome([...new Set(listaDe(lido.produtos).filter(existe).map((id) => peloNomeInteiro(id, { catalogo, texto })))], { catalogo, texto }),\n    faltou: listaDe(lido.faltou).map((nome) => curto(nome, 40)).filter(Boolean).slice(0, 5),\n    duvida: respostas.find(({ pergunta_curta }) => pergunta_curta === lido.duvida)?.pergunta_curta,\n    entrega: ['entrega', 'retirada'].includes(lido.entrega) ? lido.entrega : undefined,\n    bairro: curto(lido.bairro, 60),\n    endereco: curto(lido.endereco, 120),\n    dia: curto(lido.dia, 30),\n    hora: curto(lido.hora, 10) || undefined,\n    nome: curto(lido.nome, 60),\n    pessoas: quantidade(lido.pessoas),\n    servico: curto(lido.servico, 60),\n    texto: fraseSegura(lido.texto),\n    alergia: falaDeAlergia(texto),\n    peso: pesoPedido(texto),\n  };\n  completar(leitura, texto);\n  return JSON.parse(JSON.stringify(leitura)); // tira os campos vazios\n}\n\n// Leituras que não dependem de quem pergunta: \"que horas fecha?\" vale para todos.\n// Só guarda quando não há conversa nem carrinho antes, que mudariam o sentido.\nconst SEM_CONTEXTO = ['produto', 'duvida', 'cardapio', 'fora', 'nao_sei'];\nfunction chaveParaGuardar(corpo, { carrinho, texto }, historico) {\n  if (historico.length > 0 || carrinho?.itens?.length > 0 || carrinho?.reserva) return '';\n  const simples = normalizar(texto).replace(/[^a-z0-9 ]+/g, ' ').replace(/\\s+/g, ' ').trim();\n  return JSON.stringify([corpo.model, corpo.messages[0].content, simples]);\n}\n// @fim\n\nconst { texto, carrinho, sessao_em } = $('Quando for chamado').first().json;\nconst { historico } = $('Pode usar a IA?').first().json;\nconst nova = !sessao_em || $now.toMillis() - new Date(sessao_em).getTime() > 30 * 60 * 1000;\nconst contexto = {\n  negocio: $('Perfil em JSON').first().json.negocio,\n  catalogo: $('Buscar catálogo').first().json.dados,\n  respostas: $('Buscar dúvidas').first().json.dados,\n  agenda: $('Buscar agenda').isExecuted ? $('Buscar agenda').first().json.dados : [],\n  carrinho: nova ? {} : carrinho,\n  texto,\n};\nconst corpo = perguntaParaIA({\n  ...contexto, historico: nova ? [] : historico, instrucoes: $json.instrucoes,\n  modelo: $env.LLM_MODEL, maximo: Number($env.AI_MAX_OUTPUT_TOKENS) || 300,\n  parametros: JSON.parse($env.LLM_PARAMETROS || '{}'),\n});\nreturn [{ json: { contexto, corpo, chave: chaveParaGuardar(corpo, contexto, nova ? [] : historico) } }];\n"
+      }
+    },
+    {
+      "id": "no-14",
+      "name": "Já respondeu isso?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Pergunta igual, com os mesmos dados do negócio: usa a leitura guardada, de graça\nSELECT (SELECT conteudo FROM ia_guardadas\n        WHERE $1 <> '' AND chave = md5($1) AND criada_em > now() - interval '7 days') AS guardada,\n  (extract(epoch FROM clock_timestamp()) * 1000)::float8 AS inicio;",
+        "options": {
+          "queryReplacement": "={{ [$json.chave] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "bancoApp00000001",
+          "name": "Banco do atendimento (app)"
+        }
+      }
+    },
+    {
+      "id": "no-15",
+      "name": "Está guardada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.guardada ? 'sim' : 'não' }}",
+              "rightValue": "sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "no-16",
+      "name": "Chamar o modelo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LLM_BASE_URL.replace(/\\/+$/, '') }}/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.LLM_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $('Montar a pergunta').first().json.corpo }}",
+        "options": {
+          "timeout": "={{ (Number($env.LLM_ESPERA_SEGUNDOS) || 20) * 1000 }}"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "no-17",
+      "name": "Conferir a leitura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// @arquivo calculos.js (edite em n8n/code/, não aqui)\n// Contas do atendimento: textos, dinheiro, carrinho e horários.\n// Só funções puras: recebem dados e devolvem dados.\n\nconst DIAS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];\nconst NOMES_DOS_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];\nconst MINUTO = 60 * 1000;\nconst DIA = 24 * 60 * MINUTO;\n\nconst QUANTIDADE_MAXIMA = 999;\nconst PREPARO_PADRAO_MIN = 30; // usado se o perfil não tiver \"preparo_minutos\"\nconst DIAS_OFERECIDOS = 7; // quantos dias abertos mostrar\nconst DIAS_PROCURADOS = 60; // até onde procurar dias abertos\nconst FOLGA_DA_SUGESTAO_MIN = 15; // para o horário sugerido não vencer enquanto o cliente lê\n\n// ---------- Texto ----------\n\n// \"  Atendênte \" -> \"atendente\"\nfunction normalizar(texto) {\n  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();\n}\n\nfunction cortar(texto, maximo) {\n  const letras = Array.from(String(texto));\n  return letras.length <= maximo ? letras.join('') : `${letras.slice(0, maximo - 1).join('').trimEnd()}…`;\n}\n\n// \"12\" ou \"12 unidades\" -> 12; qualquer outra coisa -> null\nfunction lerQuantidade(texto) {\n  const achou = normalizar(texto).match(/^(\\d{1,3})\\s*(un|unidades?|x)?$/);\n  const numero = achou ? Number(achou[1]) : 0;\n  return numero >= 1 && numero <= QUANTIDADE_MAXIMA ? numero : null;\n}\n\n// \"17h30\", \"17:30\", \"às 17h\", \"17\" -> \"17:30\" / \"17:00\"; não entendeu -> null\nfunction lerHora(texto) {\n  const achou = normalizar(texto).match(/^(?:as\\s+)?(\\d{1,2})(?:\\s*(?::|hs?|horas?)\\s*(\\d{2})?\\s*(?:min)?)?$/);\n  if (!achou) return null;\n  const [hora, minuto] = [Number(achou[1]), Number(achou[2] ?? 0)];\n  return hora <= 23 && minuto <= 59 ? `${doisDigitos(hora)}:${doisDigitos(minuto)}` : null;\n}\n\nfunction doisDigitos(numero) {\n  return String(numero).padStart(2, '0');\n}\n\n// ---------- Dinheiro (contas sempre em centavos, que são números inteiros) ----------\n\nfunction emCentavos(valor) {\n  return Math.round(Number(valor) * 100);\n}\n\n// 123450 -> \"R$ 1.234,50\"\nfunction dinheiro(centavos) {\n  const inteiro = String(Math.trunc(centavos / 100)).replace(/\\B(?=(\\d{3})+$)/g, '.');\n  return `R$ ${inteiro},${doisDigitos(centavos % 100)}`;\n}\n\n// ---------- Carrinho ----------\n\n// Junta o carrinho (id + quantidade) com os dados atuais do catálogo.\n// O preço nunca vem do carrinho: assim vale sempre o preço de agora.\nfunction calcularPedido(carrinho, catalogo, negocio) {\n  const porId = new Map(catalogo.map((item) => [item.id, item]));\n  const linhas = [];\n  let indisponiveis = 0;\n  for (const { id, qtd } of carrinho.itens ?? []) {\n    const item = porId.get(id);\n    if (!item?.disponivel) {\n      indisponiveis += 1;\n      continue;\n    }\n    const preco = emCentavos(item.preco);\n    linhas.push({ id, qtd, nome: item.nome, unidade: item.unidade, preco, subtotal: preco * qtd, antecedencia_horas: item.antecedencia_horas });\n  }\n  const subtotal = linhas.reduce((soma, linha) => soma + linha.subtotal, 0);\n  const taxas = negocio.entrega?.taxa_por_bairro ?? {};\n  const taxa = carrinho.entrega === 'entrega' && Object.hasOwn(taxas, carrinho.bairro ?? '') ? emCentavos(taxas[carrinho.bairro]) : 0;\n  return { linhas, indisponiveis, subtotal, taxa, total: subtotal + taxa };\n}\n\n// ---------- Datas ----------\n// Tudo na hora local do negócio. \"agora\" chega como \"2026-12-16T15:00:00-03:00\";\n// ficamos com a parte local e fazemos as contas como se fosse UTC, para o fuso\n// do servidor nunca interferir.\n\nfunction lerLocal(data) {\n  // Sem isto, o JavaScript tentaria adivinhar uma data até em \"lixo\"\n  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(data)) return NaN;\n  return Date.parse(`${data.slice(0, 16)}:00Z`);\n}\n\nfunction escreverLocal(ms) {\n  return new Date(ms).toISOString().slice(0, 16); // \"2026-12-16T15:00\"\n}\n\n// Horários de abrir e fechar do dia \"2026-12-16\", em ms. Fechado -> []\nfunction abertoNoDia(negocio, dia) {\n  if ((negocio.feriados ?? []).includes(dia)) return [];\n  const nome = DIAS[new Date(`${dia}T00:00:00Z`).getUTCDay()];\n  return (negocio.horario_funcionamento?.[nome] ?? []).map(({ abre, fecha }) => ({\n    abre: lerLocal(`${dia}T${abre}`),\n    fecha: lerLocal(`${dia}T${fecha}`),\n  }));\n}\n\nfunction estaAberto(negocio, agora) {\n  const momento = lerLocal(agora);\n  return abertoNoDia(negocio, agora.slice(0, 10)).some(({ abre, fecha }) => momento >= abre && momento < fecha);\n}\n\n// O mais cedo que dá para entregar, pelo item que precisa de mais prazo\nfunction primeiroMomento(negocio, linhas, agora) {\n  const preparo = negocio.entrega?.preparo_minutos ?? PREPARO_PADRAO_MIN;\n  const prazo = Math.max(preparo, ...linhas.map((linha) => linha.antecedencia_horas * 60));\n  return lerLocal(agora) + prazo * MINUTO;\n}\n\n// Opções do dia: a primeira meia hora possível e depois as horas cheias\nfunction horariosDoDia(negocio, dia, minimo) {\n  const opcoes = [];\n  for (const { abre, fecha } of abertoNoDia(negocio, dia)) {\n    const meiaHora = 30 * MINUTO;\n    const primeira = Math.ceil(Math.max(abre, minimo) / meiaHora) * meiaHora;\n    for (let hora = primeira; hora < fecha; hora = (Math.floor(hora / (2 * meiaHora)) + 1) * 2 * meiaHora) {\n      opcoes.push(escreverLocal(hora));\n    }\n  }\n  return opcoes;\n}\n\nfunction diasDisponiveis(negocio, minimo) {\n  const dias = [];\n  const inicio = lerLocal(`${escreverLocal(minimo).slice(0, 10)}T00:00`);\n  for (let i = 0; i < DIAS_PROCURADOS && dias.length < DIAS_OFERECIDOS; i += 1) {\n    const dia = escreverLocal(inicio + i * DIA).slice(0, 10);\n    if (horariosDoDia(negocio, dia, minimo).length > 0) dias.push(dia);\n  }\n  return dias;\n}\n\n// O horário mais cedo que vale a pena sugerir, ou null\nfunction sugerirHorario(negocio, minimo) {\n  const comFolga = minimo + FOLGA_DA_SUGESTAO_MIN * MINUTO;\n  const [dia] = diasDisponiveis(negocio, comFolga);\n  return dia ? horariosDoDia(negocio, dia, comFolga)[0] : null;\n}\n\n// Devolve '' se o horário serve, ou a explicação para o cliente\nfunction problemaDoHorario(negocio, quando, minimo) {\n  const momento = lerLocal(quando);\n  if (Number.isNaN(momento)) return 'Não entendi esse horário.';\n  if (momento < minimo) return `Esse horário é cedo demais para este pedido. O mais cedo é ${nomeDoDia(escreverLocal(minimo)).toLowerCase()}, às ${escreverLocal(minimo).slice(11)}.`;\n  const aberto = abertoNoDia(negocio, quando.slice(0, 10)).some(({ abre, fecha }) => momento >= abre && momento < fecha);\n  return aberto ? '' : 'Nesse horário estamos fechados.';\n}\n\n// ---------- Agenda (reserva de mesa e agendamento) ----------\n// Cada linha da agenda é uma faixa de um serviço num dia da semana:\n// { servico, dia_semana (0 = domingo), hora_inicio, hora_fim, intervalo_min, capacidade }.\n// Os horários começam em hora_inicio, de intervalo em intervalo, e cada um\n// precisa terminar até hora_fim. \"capacidade\" é quantas vagas cada horário\n// tem: lugares na reserva de mesa, atendimentos ao mesmo tempo no agendamento.\n// \"ocupadas\" são as vagas já pedidas: [{ servico, quando, vagas }].\n\nconst chaveDaVaga = (servico, quando) => `${normalizar(servico)}|${quando}`;\n\n// Serviços da agenda, na ordem em que aparecem\nfunction servicosDaAgenda(agenda) {\n  return [...new Set(agenda.map(({ servico }) => servico))];\n}\n\nfunction horariosDaAgenda(agenda, { servico, dia, minimo, ocupadas = [], vagas = 1, feriados = [] }) {\n  if (feriados.includes(dia)) return [];\n  const semana = new Date(`${dia}T00:00:00Z`).getUTCDay();\n  const pedidas = new Map();\n  for (const ocupada of ocupadas) {\n    const chave = chaveDaVaga(ocupada.servico, ocupada.quando);\n    pedidas.set(chave, (pedidas.get(chave) ?? 0) + (Number(ocupada.vagas) || 1));\n  }\n  const livres = new Set();\n  for (const faixa of agenda) {\n    if (normalizar(faixa.servico) !== normalizar(servico) || Number(faixa.dia_semana) !== semana) continue;\n    const passo = Number(faixa.intervalo_min) * MINUTO;\n    const fim = lerLocal(`${dia}T${faixa.hora_fim}`);\n    if (!(passo > 0)) continue;\n    for (let hora = lerLocal(`${dia}T${faixa.hora_inicio}`); hora + passo <= fim; hora += passo) {\n      const quando = escreverLocal(hora);\n      const sobram = Number(faixa.capacidade) - (pedidas.get(chaveDaVaga(servico, quando)) ?? 0);\n      if (hora >= minimo && sobram >= vagas) livres.add(quando);\n    }\n  }\n  return [...livres].sort();\n}\n\n// Quantas vagas esse horário tem ao todo, livres ou não\nfunction capacidadeDoHorario(agenda, servico, quando) {\n  const faixas = agenda.filter((faixa) => horariosDaAgenda([faixa], { servico, dia: quando.slice(0, 10), minimo: 0 }).includes(quando));\n  return Math.max(1, ...faixas.map(({ capacidade }) => Number(capacidade)));\n}\n\n// Os próximos dias com pelo menos um horário livre\nfunction diasDaAgenda(agenda, opcoes) {\n  const dias = [];\n  const inicio = lerLocal(`${escreverLocal(opcoes.minimo).slice(0, 10)}T00:00`);\n  for (let i = 0; i < DIAS_PROCURADOS && dias.length < DIAS_OFERECIDOS; i += 1) {\n    const dia = escreverLocal(inicio + i * DIA).slice(0, 10);\n    if (horariosDaAgenda(agenda, { ...opcoes, dia }).length > 0) dias.push(dia);\n  }\n  return dias;\n}\n\n// \"2026-12-18\" -> \"Sexta (18/12)\"; com agora, usa \"Hoje\" e \"Amanhã\"\nfunction nomeDoDia(data, agora) {\n  const dia = data.slice(0, 10);\n  const ms = lerLocal(`${dia}T00:00`);\n  const distancia = agora ? (ms - lerLocal(`${agora.slice(0, 10)}T00:00`)) / DIA : null;\n  const nome = { 0: 'Hoje', 1: 'Amanhã' }[distancia] ?? NOMES_DOS_DIAS[new Date(ms).getUTCDay()];\n  return `${nome} (${dia.slice(8, 10)}/${dia.slice(5, 7)})`;\n}\n// @fim\n\n// @arquivo leitura.js (edite em n8n/code/, não aqui)\n// Entende o que o cliente escreve, comparando palavras. Não é IA: são regras\n// fixas, de graça. Servem para ele mandar tudo numa mensagem só, em vez de o\n// bot gastar uma mensagem (paga) por pergunta.\n\n// ---------- Vários itens de uma vez ----------\n\n// \"10 pão de queijo, 2 baguetes e 1 café\" -> [{ qtd: 10, nome: 'pão de queijo' }, ...]\n// Se algum pedaço não for \"número + nome\", não é uma lista de itens -> null\nfunction lerItens(texto) {\n  const partes = String(texto ?? '').trim().split(/(?:\\s*[,;\\n]+\\s*|\\s+e\\s+|\\s*\\+\\s*)(?=\\d)/i);\n  const itens = partes.map((parte) => {\n    const achou = parte.match(/^(\\d{1,3})\\s*(?:x|un|unidades?)?\\s+(?:de\\s+)?(\\p{L}{2}.*)$/iu);\n    return achou && Number(achou[1]) > 0 ? { qtd: Number(achou[1]), nome: achou[2].trim() } : null;\n  });\n  return itens.includes(null) ? null : itens;\n}\n\n// Palavras que importam, no singular: \"Pães de queijo\" -> [\"pao\", \"queijo\"]\nfunction palavras(nome) {\n  return normalizar(nome)\n    .split(/[^a-z0-9]+/)\n    .filter((palavra) => palavra && !['de', 'do', 'da', 'com', 'e'].includes(palavra))\n    .map((palavra) => palavra.replace(/(?:aes|oes)$/, 'ao').replace(/s$/, ''));\n}\n\n// Itens do catálogo que têm todas as palavras escritas. Nome completo ganha.\nfunction procurarItem(nome, catalogo) {\n  const procuradas = palavras(nome);\n  if (procuradas.length === 0) return [];\n  const achados = catalogo.filter((item) => {\n    const doItem = palavras(item.nome);\n    return procuradas.every((palavra) => doItem.includes(palavra));\n  });\n  const completos = achados.filter((item) => palavras(item.nome).length === procuradas.length);\n  return completos.length === 1 ? completos : achados;\n}\n\n// ---------- Dia e hora ----------\n\nconst DIA_ESCRITO = /^(?:(hoje|amanha)|(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:[- ]feira)?|(?:dia )?(\\d{1,2})\\/(\\d{1,2})|dia (\\d{1,2}))(?=\\s|$)/;\n\nfunction acharDia([, perto, semana, diaComMes, mes, soDia], agora) {\n  const hoje = lerLocal(`${agora.slice(0, 10)}T00:00`);\n  if (perto) return escreverLocal(hoje + (perto === 'amanha' ? DIA : 0)).slice(0, 10);\n  // De hoje em diante, o primeiro dia que combina\n  for (let i = 0; i < 366; i += 1) {\n    const data = new Date(hoje + i * DIA);\n    const combina = semana\n      ? DIAS[data.getUTCDay()] === semana\n      : data.getUTCDate() === Number(diaComMes ?? soDia) && (!mes || data.getUTCMonth() + 1 === Number(mes));\n    if (combina) return escreverLocal(data.getTime()).slice(0, 10);\n  }\n  return null;\n}\n\n// \"amanhã às 17h30\" -> { dia: '2026-12-17', hora: '17:30' }. Só aceita se o\n// trecho INTEIRO for dia e/ou hora. Número sozinho não é hora: pode ser o da casa.\nfunction lerMomento(trecho, agora) {\n  let resto = normalizar(trecho).replace(/^(?:para|pra|na|no)\\s+/, '');\n  const achou = resto.match(DIA_ESCRITO);\n  const dia = achou ? acharDia(achou, agora) : null;\n  if (achou && !dia) return null;\n  if (achou) resto = resto.slice(achou[0].length).trim();\n  if (!resto) return dia ? { dia, hora: null } : null;\n  const hora = dia || /\\D/.test(resto) ? lerHora(resto) : null;\n  return hora ? { dia, hora } : null;\n}\n\n// ---------- Dados do pedido de uma vez ----------\n\nconst JEITO_DE_RECEBER = /^(?:para |pra |quero |vou )*(entrega|entregar|receber em casa|retirada|retirar|retiro|buscar|busco)(?: na loja| em casa)?(?=\\s|$)/;\nconst PARECE_ENDERECO = /\\d|^(?:rua|r\\.|av\\.?|avenida|travessa|praca|alameda|rodovia|estrada|casa|apto|apartamento|bloco|condominio)(?:\\s|$)/;\nconst ROTULO = /^(nome|endereco|bairro|horario|hora|dia|quando|entrega)\\s*:\\s*/;\nconst MOMENTO_NO_FIM = /\\s((?:hoje|amanha|domingo|segunda|terca|quarta|quinta|sexta|sabado|dia|as|\\d{1,2}(?:h|:))(?=\\s|\\d|h|:|-|$).*)$/;\n\n// Lê \"Maria, entrega, Centro, Rua Exemplo 10, amanhã 17h30\", em qualquer ordem.\n// Devolve só o que encontrou: { nome, entrega, bairro, endereco, dia, hora }.\n// \"faltaNome\" e \"faltaEndereco\": o bot acabou de perguntar isso, então um\n// trecho sem outro sentido pode ser a resposta.\nfunction lerDados(texto, negocio, agora, { faltaNome = false, faltaEndereco = false } = {}) {\n  const bairros = Object.keys(negocio.entrega?.taxa_por_bairro ?? {});\n  const dados = {};\n  const endereco = [];\n  const soltos = [];\n  const fila = String(texto ?? '').normalize('NFC').split(/[,;\\n]+/);\n\n  while (fila.length > 0) {\n    let trecho = fila.shift().trim().replace(/\\s+/g, ' ');\n    const rotulo = normalizar(trecho).match(ROTULO);\n    if (rotulo) trecho = trecho.slice(rotulo[0].length);\n    const simples = normalizar(trecho);\n    const mesmoTamanho = simples.length === trecho.length; // dá para recortar pelas posições\n    if (!simples) continue;\n\n    if (rotulo?.[1] === 'nome') {\n      dados.nome = trecho;\n      continue;\n    }\n\n    const momento = lerMomento(trecho, agora);\n    if (momento) {\n      if (momento.dia) dados.dia = momento.dia;\n      if (momento.hora) dados.hora = momento.hora;\n      continue;\n    }\n\n    const jeito = simples.match(JEITO_DE_RECEBER);\n    if (jeito && mesmoTamanho) {\n      dados.entrega = /^(?:entreg|receber)/.test(jeito[1]) ? 'entrega' : 'retirada';\n      fila.unshift(trecho.slice(jeito[0].length).replace(/^\\s*(?:em|no|na|para|pra)\\s+/i, ''));\n      continue;\n    }\n\n    // \"Rua Exemplo 10 amanhã 17h\": separa o fim, se ele for um dia/hora\n    const fim = mesmoTamanho && simples.match(MOMENTO_NO_FIM);\n    if (fim && lerMomento(fim[1], agora)) {\n      fila.unshift(trecho.slice(0, fim.index), fim[1]);\n      continue;\n    }\n\n    const bairro = bairros.find((nome) => normalizar(nome) === simples);\n    if (bairro) {\n      dados.bairro = bairro;\n      continue;\n    }\n    // \"Rua Exemplo 10 Centro\" ou \"Rua Exemplo - Centro\" (mas não \"Rua Vila Nova\")\n    const noFim = mesmoTamanho && bairros.find((nome) => simples.endsWith(` ${normalizar(nome)}`));\n    const antes = noFim ? trecho.slice(0, -noFim.length).trim() : '';\n    if (/\\d|-$/.test(antes)) {\n      dados.bairro = noFim;\n      fila.unshift(antes.replace(/\\s*-$/, ''));\n      continue;\n    }\n\n    if (PARECE_ENDERECO.test(simples) || endereco.length > 0) endereco.push(trecho);\n    else soltos.push(trecho);\n  }\n\n  // \"Maria\" solto só vira nome se perguntamos o nome ou se veio junto de\n  // outros dados. Assim \"quanto custa\" não vira o nome de ninguém.\n  const temDados = Object.keys(dados).length > 0 || endereco.length > 0;\n  for (const solto of soltos) {\n    const serveDeNome = !dados.nome && /^[\\p{L} .'’-]{2,}$/u.test(solto);\n    if (serveDeNome && (faltaNome || (temDados && !faltaEndereco))) dados.nome = solto;\n    else if (faltaEndereco || endereco.length > 0) endereco.push(solto);\n    else dados.sobrou = true; // um pedaço ficou sem entender\n  }\n  // \"123\" sozinho não é endereço\n  if (/\\p{L}{2}/u.test(endereco.join())) dados.endereco = endereco.join(', ');\n  if (temDados || Object.keys(dados).some((campo) => campo !== 'sobrou')) return dados;\n  return {}; // só sobras: não entendeu nada\n}\n\n// Arruma o nome, ou devolve '' se não serve\nfunction limparNome(nome) {\n  const limpo = String(nome ?? '').replace(/\\s+/g, ' ').trim();\n  return /\\p{L}{2}/u.test(limpo) && limpo.length <= 60 ? limpo : '';\n}\n// @fim\n\n// @arquivo ia.js (edite em n8n/code/, não aqui)\n// A parte da IA: monta a pergunta ao modelo e confere o que ele devolve.\n//\n// A IA só ENTENDE a mensagem. Ela devolve um JSON pequeno (\"quer 6 do produto\n// PAO02, para amanhã às 17h\") e o motor.js faz o resto: preço, total, horário\n// e a resposta. Ela nem recebe os preços, então não tem como errar um.\n//\n// ECONOMIA: é UMA chamada por mensagem, com resposta curta, e só acontece\n// quando as regras fixas não entenderam. As instruções e os dados do negócio\n// vêm sempre primeiro e iguais: os provedores cobram menos pelo começo repetido.\n\nconst ACOES_DA_IA = ['pedido', 'reserva', 'agendamento', 'produto', 'duvida', 'cardapio', 'carrinho', 'cancelar', 'atendente', 'conversa', 'fora', 'nao_sei'];\n\n// ---------- A pergunta ----------\n\nfunction dadosDoNegocio({ negocio, catalogo, respostas, agenda }) {\n  const modos = negocio.modos ?? [];\n  const mesa = modos.includes('reserva') ? normalizar(negocio.reserva?.servico ?? 'Mesa') : null;\n  const servicos = servicosDaAgenda(agenda).filter((servico) => normalizar(servico) !== mesa);\n  const bairros = Object.keys(negocio.entrega?.taxa_por_bairro ?? {});\n  return [\n    `NEGÓCIO: ${negocio.nome} (${negocio.ramo}). Aceita por aqui: ${modos.join(', ') || 'só dúvidas'}.`,\n    catalogo.length > 0 && `PRODUTOS (código: nome; detalhes):\\n${catalogo.map(({ id, nome, categoria, descricao }) => `${id}: ${nome}; ${[categoria, descricao].filter(Boolean).join(', ')}`).join('\\n')}`,\n    modos.includes('agendamento') && servicos.length > 0 && `SERVIÇOS: ${servicos.join(', ')}`,\n    bairros.length > 0 && `BAIRROS: ${bairros.join(', ')}`,\n    respostas.length > 0 && `DÚVIDAS (título: resposta):\\n${respostas.map(({ pergunta_curta, resposta }) => `${pergunta_curta}: ${resposta}`).join('\\n')}`,\n  ].filter(Boolean).join('\\n\\n');\n}\n\nfunction situacao({ carrinho = {}, catalogo }) {\n  const itens = (carrinho.itens ?? []).map(({ id, qtd }) => `${qtd}x ${catalogo.find((item) => item.id === id)?.nome ?? id}`);\n  const r = carrinho.reserva;\n  return [\n    itens.length > 0 && `Carrinho: ${itens.join(', ')}.`,\n    r && `Fazendo ${r.tipo}: ${[r.servico, r.pessoas && `${r.pessoas} pessoas`, r.quando ?? r.dia].filter(Boolean).join(', ') || 'começando'}.`,\n  ].filter(Boolean).join(' ');\n}\n\nconst QUEM = { cliente: 'Cliente', bot: 'Atendimento', equipe: 'Atendimento' };\n\n// Respostas do bot são longas (listas, resumos): só o começo já dá o contexto\nfunction conversaAnterior(historico) {\n  return historico.map(({ de, texto }) => `${QUEM[de] ?? de}: ${String(texto ?? '').replace(/\\s+/g, ' ').slice(0, 220)}`).join('\\n');\n}\n\n// O formato da resposta. Com ele, o modelo não consegue citar produto que não existe.\nfunction formato({ negocio, catalogo, respostas }) {\n  const modos = negocio.modos ?? [];\n  const serve = { pedido: modos.includes('pedido'), reserva: modos.includes('reserva'), agendamento: modos.includes('agendamento'), produto: catalogo.length > 0, cardapio: catalogo.length > 0, duvida: respostas.length > 0 };\n  const texto = { type: 'string' };\n  const id = catalogo.length > 0 ? { type: 'string', enum: catalogo.map((item) => item.id) } : texto;\n  return {\n    type: 'object',\n    properties: {\n      acao: { type: 'string', enum: ACOES_DA_IA.filter((acao) => serve[acao] ?? true) },\n      itens: { type: 'array', maxItems: 20, items: { type: 'object', properties: { id, qtd: { type: 'integer' }, op: { type: 'string', enum: ['somar', 'trocar', 'tirar'] } }, required: ['id'] } },\n      produtos: { type: 'array', maxItems: 10, items: id },\n      faltou: { type: 'array', maxItems: 5, items: texto },\n      duvida: respostas.length > 0 ? { type: 'string', enum: respostas.map(({ pergunta_curta }) => pergunta_curta) } : texto,\n      entrega: { type: 'string', enum: ['entrega', 'retirada'] },\n      bairro: texto,\n      endereco: texto,\n      dia: texto,\n      hora: texto,\n      nome: texto,\n      pessoas: { type: 'integer' },\n      servico: texto,\n      texto,\n    },\n    required: ['acao'],\n  };\n}\n\n// Catálogo grande: manda só os produtos que têm a ver com a conversa. Fica\n// barato e cabe no modelo. (É a parte útil de um RAG, sem precisar de um.)\nconst MAXIMO_DE_PRODUTOS = 60;\nfunction produtosParaIA(catalogo, falado) {\n  if (catalogo.length <= MAXIMO_DE_PRODUTOS) return catalogo;\n  const ditas = palavras(falado).filter((palavra) => palavra.length > 2);\n  const pontos = (item) => {\n    const doItem = palavras([item.nome, item.categoria, item.descricao].join(' '));\n    // \"pao\" também acha \"paozinho\", e \"coxina\" acha \"coxinha\" pelo começo\n    return ditas.filter((dita) => doItem.some((palavra) => palavra.startsWith(dita.slice(0, 4)))).length;\n  };\n  const melhores = new Set([...catalogo].map((item) => [item, pontos(item)]).sort((a, b) => b[1] - a[1]).slice(0, MAXIMO_DE_PRODUTOS).map(([item]) => item));\n  return catalogo.filter((item) => melhores.has(item)); // na ordem de sempre\n}\n\n// \"parametros\" vem do .env (LLM_PARAMETROS): o que só um provedor usa. Um valor\n// nulo tira o campo, para os que não o aceitam.\nfunction perguntaParaIA({ instrucoes, negocio, catalogo: todos, respostas, agenda = [], historico = [], carrinho, texto, modelo, maximo = 300, parametros = {} }) {\n  const noCarrinho = (carrinho?.itens ?? []).map(({ id }) => id);\n  const escolhidos = produtosParaIA(todos, [texto, ...historico.map((m) => String(m.texto ?? '').slice(0, 220))].join(' '));\n  const catalogo = todos.filter((item) => escolhidos.includes(item) || noCarrinho.includes(item.id));\n  const partes = [\n    historico.length > 0 && `CONVERSA:\\n${conversaAnterior(historico)}`,\n    situacao({ carrinho: carrinho ?? {}, catalogo }),\n    `MENSAGEM DO CLIENTE:\\n${String(texto).slice(0, 600)}`,\n  ];\n  const corpo = {\n    model: modelo,\n    messages: [\n      { role: 'system', content: `${instrucoes.trim()}\\n\\n${dadosDoNegocio({ negocio, catalogo, respostas, agenda })}` },\n      { role: 'user', content: partes.filter(Boolean).join('\\n\\n') },\n    ],\n    temperature: 0,\n    max_tokens: maximo,\n    response_format: { type: 'json_schema', json_schema: { name: 'leitura', schema: formato({ negocio, catalogo, respostas }) } },\n    ...parametros,\n  };\n  return Object.fromEntries(Object.entries(corpo).filter(([, valor]) => valor !== null));\n}\n\n// ---------- A resposta ----------\n\n// Frase livre da IA só passa se não afirmar nada que o cliente possa cobrar\nconst AFIRMA = /\\d|R\\$|https?:|www\\.|\\b(gratis|gratuit|desconto|promoc|brinde|garant|confirmad|reservad|agendad|enviad|temos|vendemos|entregamos|aceitamos|fazemos|preco|custa|reais|gluten|lactose|alerg|sem acucar|vegan)/i;\n\nfunction fraseSegura(frase) {\n  const limpa = String(frase ?? '').replace(/\\s+/g, ' ').trim();\n  return limpa && limpa.length <= 220 && !AFIRMA.test(normalizar(limpa)) && !AFIRMA.test(limpa) ? limpa : '';\n}\n\nconst curto = (valor, maximo) => (typeof valor === 'string' && valor.trim() && valor.trim().length <= maximo ? valor.trim() : undefined);\n\n// Fala de alergia ou ingrediente: tratado à parte, sem depender da IA perceber\nconst FALA_DE_ALERGIA = /alerg|gluten|lactose|celiac|intoleran|vegan|vegetarian|amendoim|castanha|diabet|sem (leite|ovo|acucar|trigo)/;\nconst falaDeAlergia = (texto) => FALA_DE_ALERGIA.test(normalizar(texto));\n\n// ---------- Conferências: erros comuns dos modelos, corrigidos por regra ----------\n\nconst CORRIGE = /\\b(na verdade|alias|corrig\\w*|em vez|ao inves|muda\\w*|troca\\w*|so quero|quero so|deixa so|melhor|prefiro)\\b/;\nconst PEDE_DE_NOVO = /\\b(mais|outr[ao]s?|mesm[ao]s?|ess[ea]s?|dess[ea]s?|isso|repete|dobr[ao])\\b/;\n\nconst POR_EXTENSO = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, vinte: 20 };\n\n// O único número da mensagem, se houver só um: a IA às vezes o esquece\nfunction unicoNumero(simples) {\n  const numeros = simples.replace(/meia duzia/g, '6').replace(/uma duzia/g, '12').match(/\\d+|[a-z]+/g)\n    ?.map((palavra) => POR_EXTENSO[palavra] ?? Number(palavra)).filter((n) => n >= 1 && n <= 999) ?? [];\n  return numeros.length === 1 ? numeros[0] : undefined;\n}\n\n// \"bolo de aniversário\" existe com esse nome inteiro, e a IA pegou \"bolo de\n// cenoura\": vale o que o cliente escreveu\nfunction peloNomeInteiro(id, { catalogo, texto }) {\n  const ditas = palavras(texto);\n  const inteiro = (item) => palavras(item.nome).every((palavra) => ditas.includes(palavra));\n  const escolhido = catalogo.find((item) => item.id === id);\n  if (inteiro(escolhido)) return id;\n  const certos = catalogo.filter((item) => inteiro(item) && palavras(item.nome).some((palavra) => palavras(escolhido.nome).includes(palavra)));\n  return certos.length === 1 ? certos[0].id : id;\n}\n\nfunction conferirItens(lidos, { carrinho, catalogo, texto }) {\n  const itens = lidos.length === 1 && lidos[0].op !== 'tirar' ? [{ ...lidos[0], qtd: lidos[0].qtd ?? unicoNumero(normalizar(texto)) }] : lidos;\n  const simples = normalizar(texto);\n  const ditas = palavras(texto);\n  return itens.flatMap((item) => {\n    if (item.op !== 'somar' || !(carrinho?.itens ?? []).some(({ id }) => id === item.id)) return [item];\n    // Já está no carrinho. Se o cliente não falou dele, a IA só repetiu o carrinho\n    const nome = catalogo.find(({ id }) => id === item.id).nome;\n    if (!palavras(nome).some((palavra) => ditas.includes(palavra)) && !PEDE_DE_NOVO.test(simples)) return [];\n    return [{ ...item, op: CORRIGE.test(simples) && !/\\bmais\\b/.test(simples) ? 'trocar' : 'somar' }];\n  });\n}\n\n// \"quanto custa o bolo?\" com dois bolos no catálogo: mostra os dois\nfunction todosComEsseNome(produtos, { catalogo, texto }) {\n  if (produtos.length !== 1) return produtos;\n  const ditas = palavras(texto);\n  const doProduto = palavras(catalogo.find(({ id }) => id === produtos[0]).nome).filter((palavra) => ditas.includes(palavra));\n  if (doProduto.length === 0) return produtos;\n  const iguais = catalogo.filter(({ nome }) => doProduto.every((palavra) => palavras(nome).includes(palavra))).map(({ id }) => id);\n  return iguais.length > 1 && iguais.length <= 9 ? iguais : produtos;\n}\n\n// \"1,5 kg\", \"1kg e meio\", \"500 g\": o carrinho só tem quantidade inteira. Sem isto,\n// \"1kg e meio\" virava 1, e o total saía errado.\nfunction pesoPedido(texto) {\n  const escrito = normalizar(texto).replace(/r\\$ ?\\d+(?:[.,]\\d+)?/g, ''); // preço não é peso\n  if (/\\d[.,]\\d+ ?(?:kg|kilo|quilo)|\\b\\d{1,2}[.,]\\d\\b|\\be meio\\b|\\bmeio (?:kg|kilo|quilo)|\\b\\d+ ?(?:g|gr|gramas)\\b/.test(escrito)) return 'quebrado';\n  return /\\b\\d+ ?(?:kgs?|kilos?|quilos?)\\b|\\b(?:um|dois|tres|quatro|cinco) (?:kilos?|quilos?)\\b/.test(escrito) ? 'inteiro' : undefined;\n}\n\n// A IA esqueceu a hora ou as pessoas, mas o cliente escreveu com todas as letras\n// (\"20h30\", \"5 pessoas\"). Só vale se aparecer uma vez: com duas, não dá para saber.\nfunction completar(leitura, texto) {\n  const escrito = normalizar(texto);\n  // O cliente não falou de dia nem de hora, e a IA \"chutou\": fica sem, e o bot pergunta\n  if (/^(hoje|agora)$/.test(normalizar(leitura.dia ?? '')) && !/\\b(hoje?|hj|agora|ja|daqui|(?:ess|est|ness|nest)a (?:noite|tarde|manha))\\b/.test(escrito)) leitura.dia = undefined;\n  if (leitura.hora && !/\\d|\\b(uma|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|meia|meio)\\b/.test(escrito)) leitura.hora = undefined;\n  if (!['pedido', 'reserva', 'agendamento'].includes(leitura.acao)) return;\n  const unico = (padrao) => {\n    const achados = [...escrito.matchAll(padrao)];\n    return achados.length === 1 ? achados[0][1] : undefined;\n  };\n  leitura.hora ??= unico(/\\b(\\d{1,2}(?:h(?:\\d{2})?|:\\d{2}))\\b/g);\n  if (leitura.acao === 'reserva') leitura.pessoas = Number(unico(/\\b(\\d{1,3}) (?:pessoas|lugares)\\b/g)) || leitura.pessoas; // o que está escrito vale mais\n}\n\n// Lê o JSON do modelo e fica só com o que existe de verdade. Devolve null se\n// não deu para aproveitar: aí vale a resposta das regras fixas (o menu).\nfunction lerRespostaDaIA(conteudo, { catalogo, respostas, texto, carrinho }) {\n  const bruto = String(conteudo ?? '').replace(/<think>[\\s\\S]*?<\\/think>/g, '');\n  let lido;\n  try {\n    lido = JSON.parse(bruto.slice(bruto.indexOf('{'), bruto.lastIndexOf('}') + 1));\n  } catch {\n    return null;\n  }\n  if (!ACOES_DA_IA.includes(lido?.acao)) return null;\n  const existe = (id) => catalogo.some((item) => item.id === id);\n  const listaDe = (valor) => (Array.isArray(valor) ? valor : []);\n  const quantidade = (valor) => (Number.isInteger(valor) && valor >= 1 && valor <= 999 ? valor : undefined);\n  const leitura = {\n    acao: lido.acao,\n    itens: conferirItens(listaDe(lido.itens).filter((item) => existe(item?.id)).map(({ id, qtd, op }) => ({ id: peloNomeInteiro(id, { catalogo, texto }), qtd: quantidade(qtd), op: ['trocar', 'tirar'].includes(op) ? op : 'somar' })), { carrinho, catalogo, texto }),\n    produtos: todosComEsseNome([...new Set(listaDe(lido.produtos).filter(existe).map((id) => peloNomeInteiro(id, { catalogo, texto })))], { catalogo, texto }),\n    faltou: listaDe(lido.faltou).map((nome) => curto(nome, 40)).filter(Boolean).slice(0, 5),\n    duvida: respostas.find(({ pergunta_curta }) => pergunta_curta === lido.duvida)?.pergunta_curta,\n    entrega: ['entrega', 'retirada'].includes(lido.entrega) ? lido.entrega : undefined,\n    bairro: curto(lido.bairro, 60),\n    endereco: curto(lido.endereco, 120),\n    dia: curto(lido.dia, 30),\n    hora: curto(lido.hora, 10) || undefined,\n    nome: curto(lido.nome, 60),\n    pessoas: quantidade(lido.pessoas),\n    servico: curto(lido.servico, 60),\n    texto: fraseSegura(lido.texto),\n    alergia: falaDeAlergia(texto),\n    peso: pesoPedido(texto),\n  };\n  completar(leitura, texto);\n  return JSON.parse(JSON.stringify(leitura)); // tira os campos vazios\n}\n\n// Leituras que não dependem de quem pergunta: \"que horas fecha?\" vale para todos.\n// Só guarda quando não há conversa nem carrinho antes, que mudariam o sentido.\nconst SEM_CONTEXTO = ['produto', 'duvida', 'cardapio', 'fora', 'nao_sei'];\nfunction chaveParaGuardar(corpo, { carrinho, texto }, historico) {\n  if (historico.length > 0 || carrinho?.itens?.length > 0 || carrinho?.reserva) return '';\n  const simples = normalizar(texto).replace(/[^a-z0-9 ]+/g, ' ').replace(/\\s+/g, ' ').trim();\n  return JSON.stringify([corpo.model, corpo.messages[0].content, simples]);\n}\n// @fim\n\n// Fica só com o que existe de verdade: produto do catálogo, dúvida cadastrada...\nconst { contexto, chave } = $('Montar a pergunta').first().json;\nconst { guardada, choices, usage, error, model } = $input.first().json;\nconst conteudo = guardada ?? choices?.[0]?.message?.content ?? '';\nconst erro = guardada ? '' : error ? String(error.message ?? error.description ?? error) : choices ? '' : 'o modelo não devolveu resposta';\nconst leitura = erro ? null : lerRespostaDaIA(conteudo, contexto);\nreturn [{ json: {\n  leitura, conteudo, erro,\n  situacao: guardada ? 'guardada' : erro ? 'falhou' : leitura ? 'ok' : 'invalida',\n  modelo: model ?? $env.LLM_MODEL,\n  entrada: usage?.prompt_tokens ?? 0,\n  saida: usage?.completion_tokens ?? 0,\n  guardar: !guardada && leitura && SEM_CONTEXTO.includes(leitura.acao) ? chave : '',\n  ms: $now.toMillis() - $('Já respondeu isso?').first().json.inicio,\n} }];\n"
+      }
+    },
+    {
+      "id": "no-18",
+      "name": "Anotar o uso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH guarda AS (\n  INSERT INTO ia_guardadas (chave, conteudo) SELECT md5($9), $10 WHERE $9 <> ''\n  ON CONFLICT (chave) DO UPDATE SET conteudo = excluded.conteudo, criada_em = now()\n), uso AS (\n  INSERT INTO uso_ia (telefone, modelo, situacao, acao, entrada, saida, ms, mensagem, leitura, erro)\n  VALUES ($1, $2, $3, $4::jsonb->>'acao', $5::int, $6::int, $7::int, $8, $4::jsonb, nullif($11, ''))\n)\n-- A IA falhou? Avisa quem cuida do bot (no máximo um e-mail a cada 30 minutos)\nSELECT CASE WHEN $3 = 'falhou' THEN anotar_falha('agente-ia: Chamar o modelo', $11) END AS aviso;",
+        "options": {
+          "queryReplacement": "={{ (({ telefone, texto }) => [telefone, $json.modelo, $json.situacao, JSON.stringify($json.leitura), $json.entrada, $json.saida, $json.ms, texto, $json.guardar, $json.conteudo, $json.erro])($('Quando for chamado').first().json) }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "bancoApp00000001",
+          "name": "Banco do atendimento (app)"
+        }
+      }
+    },
+    {
+      "id": "no-19",
+      "name": "Devolver a leitura",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (({ catalogo, respostas, agenda }) => ({ leitura: $('Conferir a leitura').first().json.leitura, dados: catalogo, respostas, agenda, ocupadas: $('Buscar agenda').isExecuted ? $('Buscar agenda').first().json.ocupadas ?? [] : [] }))($('Montar a pergunta').first().json.contexto) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "no-20",
+      "name": "Nota 20",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -520
+      ],
+      "parameters": {
+        "content": "## agente-ia\nEntende o que o cliente escreveu do jeito dele. Só é chamado quando as regras fixas do `atender-mensagem` não deram conta.\n\n1. **Pode usar a IA?** Confere os limites do dia e do mês. Passou? O cliente recebe o menu e o bot continua.\n2. Junta os dados do negócio e as instruções (`config/ia/atendente.md`). Os **preços não vão** para a IA.\n3. Pergunta igual já respondida? Usa a guardada, sem custo.\n4. **Chamar o modelo**: uma chamada só. O modelo é o do `.env` (`LLM_BASE_URL`, `LLM_MODEL`): Ollama, OpenRouter, Gemini...\n5. **Conferir a leitura**: só passa o que existe no catálogo. Quem responde ao cliente é o `atender-mensagem`, com preço e total calculados.\n\nTudo fica anotado em `uso_ia`: mensagem, leitura, erro e tokens.",
+        "width": 700,
+        "height": 440
+      }
+    }
+  ],
+  "connections": {
+    "Quando for chamado": {
+      "main": [
+        [
+          {
+            "node": "Pode usar a IA?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode usar a IA?": {
+      "main": [
+        [
+          {
+            "node": "Pode?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode?": {
+      "main": [
+        [
+          {
+            "node": "Ler perfil do negócio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Seguir sem IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar catálogo": {
+      "main": [
+        [
+          {
+            "node": "Buscar dúvidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar dúvidas": {
+      "main": [
+        [
+          {
+            "node": "Usa agenda?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usa agenda?": {
+      "main": [
+        [
+          {
+            "node": "Buscar agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler as instruções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar agenda": {
+      "main": [
+        [
+          {
+            "node": "Ler as instruções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler perfil do negócio": {
+      "main": [
+        [
+          {
+            "node": "Perfil em JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perfil em JSON": {
+      "main": [
+        [
+          {
+            "node": "Buscar catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler as instruções": {
+      "main": [
+        [
+          {
+            "node": "Instruções em texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instruções em texto": {
+      "main": [
+        [
+          {
+            "node": "Montar a pergunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar a pergunta": {
+      "main": [
+        [
+          {
+            "node": "Já respondeu isso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Já respondeu isso?": {
+      "main": [
+        [
+          {
+            "node": "Está guardada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Está guardada?": {
+      "main": [
+        [
+          {
+            "node": "Conferir a leitura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chamar o modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar o modelo": {
+      "main": [
+        [
+          {
+            "node": "Conferir a leitura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir a leitura": {
+      "main": [
+        [
+          {
+            "node": "Anotar o uso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar o uso": {
+      "main": [
+        [
+          {
+            "node": "Devolver a leitura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "responsavel00001"
+  }
+}

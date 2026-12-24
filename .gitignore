@@ -1,0 +1,23 @@
+# Segredos: NUNCA vão para o Git
+.env
+.env.*
+!.env.example
+# Chave do Google, se alguém salvar na pasta do projeto por engano
+/*.json
+
+# Perfis e dados de clientes reais ficam fora do Git (têm telefone de gente
+# de verdade). Só os exemplos fictícios entram.
+/config/negocios/*
+!/config/negocios/padaria/
+!/config/negocios/restaurante/
+!/config/negocios/salao/
+/dados/*
+!/dados/exemplos/
+
+# Backups do servidor (têm dados de clientes)
+/backups/
+
+# Arquivos temporários
+*.tmp
+*.log
+node_modules/

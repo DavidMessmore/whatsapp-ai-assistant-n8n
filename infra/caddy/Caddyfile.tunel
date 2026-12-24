@@ -1,0 +1,11 @@
+# Porteiro do túnel (PC). Quem cuida do HTTPS é o túnel.
+{
+	admin off
+	auto_https off
+}
+
+import rotas.caddy
+
+:8080 {
+	import rotas
+}

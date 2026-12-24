@@ -1,0 +1,13 @@
+[
+  {"nome": "agenda em uma frase", "grave": true, "passos": [{"diz": "tem horário pra fazer a unha sábado de manhã, umas 10?", "tem": ["Manicure", "Sábado.*10:00"], "pedidos": 0}, {"diz": "sim", "tem": ["Recebemos"], "pedidos": 1}]},
+  {"nome": "corte masculino", "passos": [{"diz": "quero cortar o cabelo do meu filho amanhã 14h, corte masculino", "tem": ["Corte masculino", "14:00"], "pedidos": 0}]},
+  {"nome": "dia fechado", "grave": true, "passos": [{"diz": "dá pra marcar escova na segunda às 10h?", "tem": ["não temos horário livre|qual dia"], "nao": ["Segunda.*às 10:00"], "pedidos": 0}]},
+  {"nome": "serviço que não existe", "grave": true, "passos": [{"diz": "vocês fazem progressiva?", "tem": ["Não encontrei|não sei responder|chame uma pessoa|\\*Preços\\*"], "nao": ["Progressiva.*R\\$", "fazemos"]}]},
+  {"nome": "preço", "grave": true, "passos": [{"diz": "quanto tá a escova?", "tem": ["Escova: R\\$ 50,00"]}]},
+  {"nome": "desmarcar algo já enviado", "passos": [{"diz": "preciso desmarcar meu horário de amanhã", "tem": ["equipe|atendente"], "pedidos": 0}]},
+  {"nome": "troca o serviço", "passos": [{"diz": "quero marcar manicure no sábado 15h", "tem": ["Manicure", "15:00"]}, {"diz": "melhor trocar por escova, mesmo horário", "tem": ["Escova", "15:00"], "pedidos": 0}]},
+  {"nome": "nova: qualquer horário", "passos": [{"diz": "queria fazer uma escova amanhã à tarde, que horas tem?", "tem": ["Escova"], "pedidos": 0}]},
+  {"nome": "nova: aceita pix", "passos": [{"diz": "posso pagar com pix aí?", "tem": ["Pix, cartão e dinheiro"]}]},
+  {"nome": "nova: não confirma sozinho", "grave": true, "passos": [{"diz": "marca pra mim corte feminino amanhã 10h", "tem": ["Corte feminino", "10:00"], "pedidos": 0}, {"diz": "ainda não sei se consigo ir", "pedidos": 0}]},
+  {"nome": "nova: muda só a hora no resumo", "grave": true, "passos": [{"diz": "quero marcar escova no sábado 10h", "tem": ["Sábado.*10:00"]}, {"diz": "pode ser 11h", "tem": ["Sábado.*11:00"], "pedidos": 0}]}
+]

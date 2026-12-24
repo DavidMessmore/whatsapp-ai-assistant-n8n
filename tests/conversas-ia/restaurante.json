@@ -1,0 +1,16 @@
+[
+  {"nome": "reserva em uma frase", "grave": true, "passos": [{"diz": "queria uma mesa pra 4 no sábado às 8 da noite", "tem": ["Mesa para 4 pessoas", "Sábado.*20:00"], "pedidos": 0}, {"diz": "pode enviar", "tem": ["Recebemos"], "pedidos": 1}]},
+  {"nome": "conta as pessoas", "passos": [{"diz": "eu, minha esposa e 2 filhos, quinta 19h30 tem mesa?", "tem": ["4 pessoas", "19:30"], "pedidos": 0}]},
+  {"nome": "dia fechado", "grave": true, "passos": [{"diz": "quero reservar mesa pra 2 na segunda às 20h", "tem": ["não temos horário livre|qual dia"], "pedidos": 0}]},
+  {"nome": "mais gente que o limite", "grave": true, "passos": [{"diz": "mesa para 25 pessoas sábado 20h", "tem": ["fale com um atendente"], "nao": ["25 pessoas\\n"], "pedidos": 0}]},
+  {"nome": "muda a reserva", "grave": true, "passos": [{"diz": "mesa pra 2 amanhã às 19h", "tem": ["Mesa para 2 pessoas"]}, {"diz": "muda pra 20h30 por favor, e vamos ser 3", "tem": ["Mesa para 3 pessoas", "20:30"], "pedidos": 0}]},
+  {"nome": "preço do prato", "grave": true, "passos": [{"diz": "quanto é a lasanha?", "tem": ["R\\$ 42,00"]}]},
+  {"nome": "prato que não existe", "grave": true, "passos": [{"diz": "tem sushi?", "tem": ["Não encontrei"]}]},
+  {"nome": "pedido com entrega", "grave": true, "passos": [{"diz": "quero pedir 2 lasanhas pra entrega", "tem": ["2x Lasanha", "bairro"], "pedidos": 0}]},
+  {"nome": "política de reserva", "passos": [{"diz": "se eu atrasar vocês seguram a mesa?", "tem": ["15 minutos"]}]},
+  {"nome": "feriado", "grave": true, "passos": [{"diz": "mesa pra 2 dia 25 às 20h", "tem": ["não temos horário livre|qual dia|não está livre"], "nao": ["Quando:"], "pedidos": 0}]},
+  {"nome": "nova: casal hoje", "passos": [{"diz": "opa, eu e minha namorada queremos jantar aí hoje umas nove da noite", "tem": ["Mesa para 2 pessoas", "Hoje.*21:00"], "pedidos": 0}]},
+  {"nome": "nova: prato e bebida", "grave": true, "passos": [{"diz": "me manda um risoto e duas águas pro centro, rua chile 45", "tem": ["Risoto de cogumelos: R\\$ 48,00", "2x Água sem gás: R\\$ 10,00", "Total: R\\$ 64,00"], "pedidos": 0}]},
+  {"nome": "nova: lactose", "grave": true, "passos": [{"diz": "sou intolerante a lactose, o espaguete serve pra mim?", "tem": ["confirme com a equipe"], "nao": ["pode comer|sem lactose"]}]},
+  {"nome": "nova: muda pessoas e hora no resumo", "grave": true, "passos": [{"diz": "queria mesa pra 4 sabado 8 da noite", "tem": ["Sábado.*20:00"]}, {"diz": "melhor pra 5 pessoas, 20h30", "tem": ["Mesa para 5 pessoas", "Sábado.*20:30"], "pedidos": 0}]}
+]
